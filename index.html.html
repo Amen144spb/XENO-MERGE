@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>XENO-MERGE // 1024</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    background-color: #050408;
+    color: #39ff14;
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  #game-wrapper {
+    width: 1280px;
+    height: 1024px;
+    background: radial-gradient(circle at center, #0e0a1a 0%, #050c08 55%, #020304 100%);
+    border: 2px solid #3d1e5d;
+    box-shadow: 0 0 45px rgba(157, 0, 255, 0.2), 0 0 25px rgba(57, 255, 20, 0.15), inset 0 0 90px rgba(0, 0, 0, 0.95);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  #hud {
+    height: 78px;
+    background: linear-gradient(180deg, #130b21 0%, #08120c 100%);
+    border-bottom: 2px solid #59268a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    z-index: 10;
+    box-shadow: 0 4px 25px rgba(120, 0, 255, 0.25);
+    gap: 10px;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .hud-box {
+    background: rgba(16, 12, 28, 0.85);
+    border: 1px solid #3f2263;
+    border-left: 4px solid #39ff14;
+    padding: 5px 9px;
+    display: flex;
+    flex-direction: column;
+    min-width: 86px;
+    box-shadow: inset 0 0 10px rgba(57, 255, 20, 0.08);
+  }
+
+  .hud-box.purple-box {
+    border-color: #6b21a8;
+    border-left: 4px solid #b829ff;
+    color: #d875ff;
+    box-shadow: inset 0 0 12px rgba(184, 41, 255, 0.15);
+  }
+
+  .hud-label {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    opacity: 0.8;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+
+  .hud-value {
+    font-size: 19px;
+    font-weight: bold;
+    text-shadow: 0 0 8px currentColor;
+    white-space: nowrap;
+  }
+
+  #combo-tag {
+    font-size: 12px;
+    color: #ffe600;
+    margin-left: 4px;
+    text-shadow: 0 0 8px #ffe600;
+  }
+
+  .limit-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  #limit-select, #limit-custom {
+    background: #0d0717;
+    color: #d875ff;
+    border: 1px solid #8b2fc9;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    padding: 2px 4px;
+    outline: none;
+    cursor: pointer;
+    text-shadow: 0 0 6px #b829ff;
+  }
+
+  #limit-custom {
+    width: 72px;
+    cursor: text;
+    user-select: text;
+  }
+
+  #limit-select:focus, #limit-custom:focus {
+    border-color: #39ff14;
+    box-shadow: 0 0 8px rgba(57, 255, 20, 0.5);
+  }
+
+  #breakdown {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    flex: 1;
+    align-items: center;
+    max-height: 64px;
+    overflow-y: auto;
+    padding: 0 4px;
+  }
+
+  .chip {
+    background: #0e0a17;
+    border: 1px solid #39ff14;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: bold;
+    border-radius: 2px;
+  }
+
+  .btn-panel {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  button {
+    background: #0e1812;
+    color: #39ff14;
+    border: 1px solid #39ff14;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  button:hover {
+    background: #39ff14;
+    color: #030804;
+    box-shadow: 0 0 14px #39ff14;
+  }
+
+  button.active-toggle {
+    background: #39ff14;
+    color: #030804;
+    box-shadow: 0 0 12px #39ff14;
+  }
+
+  button.purple-btn {
+    background: #1a0b26;
+    border-color: #b829ff;
+    color: #d875ff;
+  }
+
+  button.purple-btn:hover, button.purple-btn.active-toggle {
+    background: #b829ff;
+    color: #050208;
+    box-shadow: 0 0 14px #b829ff;
+  }
+
+  button.danger {
+    background: #240914;
+    border-color: #ff2a55;
+    color: #ff5c7c;
+  }
+
+  button.danger:hover {
+    background: #ff2a55;
+    color: #050208;
+    box-shadow: 0 0 14px #ff2a55;
+  }
+
+  #canvas-container {
+    flex: 1;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: crosshair;
+  }
+
+  canvas {
+    display: block;
+  }
+
+  #status-banner {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(20, 8, 36, 0.92);
+    border: 1px solid #b829ff;
+    color: #e49cff;
+    padding: 8px 22px;
+    font-size: 15px;
+    letter-spacing: 2px;
+    text-shadow: 0 0 12px #b829ff;
+    box-shadow: 0 0 20px rgba(184, 41, 255, 0.4);
+    display: none;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  #game-description-link {
+    color: #d875ff;
+    text-decoration: underline;
+    pointer-events: auto;
+    cursor: pointer;
+    margin-left: 10px;
+    text-shadow: 0 0 7px #b829ff;
+  }
+
+  #game-description {
+    position: absolute;
+    z-index: 20;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(620px, calc(100% - 36px));
+    padding: 22px 24px;
+    background: rgba(8, 5, 18, 0.97);
+    border: 1px solid #b829ff;
+    box-shadow: 0 0 30px rgba(184, 41, 255, 0.35), inset 0 0 24px rgba(57, 255, 20, 0.08);
+    color: #d9ffd2;
+    display: none;
+    line-height: 1.55;
+  }
+
+  #game-description h2 {
+    color: #39ff14;
+    font-size: 18px;
+    margin-bottom: 12px;
+    text-shadow: 0 0 9px #39ff14;
+  }
+
+  #game-description p { margin-bottom: 10px; }
+
+  #game-description button {
+    margin-top: 8px;
+  }
+
+  #hint {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: rgba(184, 130, 255, 0.78);
+    letter-spacing: 1.2px;
+    pointer-events: none;
+    text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-wrapper">
+  <div id="hud">
+    <div class="hud-group">
+      <div class="hud-box">
+        <span class="hud-label">ШАРЫ</span>
+        <span class="hud-value" id="stat-count">0</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">МАКС.</span>
+        <span class="hud-value" id="stat-max">0</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">ОЧКИ</span>
+        <span class="hud-value"><span id="stat-score">0</span><span id="combo-tag"></span></span>
+      </div>
+      <div class="hud-box purple-box">
+        <span class="hud-label">ЛИМИТ СЛИЯНИЯ</span>
+        <div class="limit-controls">
+          <select id="limit-select" title="Выберите предел слияния">
+            <option value="16">16</option>
+            <option value="32">32</option>
+            <option value="64">64</option>
+            <option value="128">128</option>
+            <option value="256">256</option>
+            <option value="512">512</option>
+            <option value="1024" selected>1024</option>
+            <option value="2048">2048</option>
+            <option value="4096">4096</option>
+            <option value="8192">8192</option>
+            <option value="custom">СВОЙ...</option>
+          </select>
+          <input type="number" id="limit-custom" value="1024" min="2" step="2" style="display:none;" title="Введите число (степень двойки)">
+        </div>
+      </div>
+    </div>
+
+    <div id="breakdown"></div>
+
+    <div class="btn-panel">
+      <button id="btn-auto" title="Автоматическая подача шаров">АВТО: ВЫКЛ</button>
+      <button id="btn-gravity" class="purple-btn" title="Притяжение к центру арены">ГРАВИТ.: ВЫКЛ</button>
+      <button id="btn-sound">ЗВУК: ВКЛ</button>
+      <button id="btn-reset" class="danger">СБРОС</button>
+    </div>
+  </div>
+
+  <div id="canvas-container">
+    <canvas id="arena" width="1280" height="946"></canvas>
+    <div id="status-banner">КИСЛОТНЫЙ ВЗРЫВ ЛИМИТА! +БОНУС</div>
+    <div id="hint">[ ПРОБЕЛ / КЛИК ] — ЗАПУСК | [ ★ ] ДЖОКЕР (СЛИЯНИЕ С ЛЮБЫМ) | [ ☢ ] БОМБА-ДУБЛИКАТ <a id="game-description-link" href="#game-description">ОПИСАНИЕ ИГРЫ</a></div>
+    <div id="game-description" role="dialog" aria-modal="true" aria-labelledby="game-description-title">
+      <h2 id="game-description-title">XENO-MERGE //  — ОПИСАНИЕ</h2>
+      <p>Запускайте шары в арену и объединяйте два шара одинакового номинала, чтобы получить шар с удвоенным значением. Джокер объединяется с любым обычным шаром.</p>
+      <p>Бомба при столкновении создаёт дополнительные копии до трёх обычных шаров на арене. Так количество шаров увеличивается, а игра становится динамичнее.</p>
+      <p>Используйте авто-подачу, гравитацию к центру и настройку лимита слияния, чтобы менять ход игры. За слияния начисляются очки, а серии слияний дают комбо-бонус.</p>
+      <button id="close-game-description" type="button">ЗАКРЫТЬ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// НАСТРОЙКИ ИГРЫ (ИЗМЕНИТЕ ЗНАЧЕНИЯ НИЖЕ ПОД СЕБЯ)
+// ============================================================================
+const ARENA_RADIUS = 420;        // Радиус круга арены в пикселях (макс. ~455)
+let MAX_BALL_VALUE = 1024;       // Максимальное число при слиянии (регулируется также на верхней панели)
+const MAX_BALLS_ON_SCREEN = 160; // Защита от переполнения арены шарами
+const BASE_RADIUS = 20;          // Базовый радиус шарика (1)
+const SPEED_MULTIPLIER = 8.4;    // Начальная скорость вылета шарика снизу вверх
+// ============================================================================
+
+const canvas = document.getElementById('arena');
+const ctx = canvas.getContext('2d');
+const container = document.getElementById('canvas-container');
+
+const statCountEl = document.getElementById('stat-count');
+const statMaxEl = document.getElementById('stat-max');
+const statScoreEl = document.getElementById('stat-score');
+const comboTagEl = document.getElementById('combo-tag');
+const limitSelect = document.getElementById('limit-select');
+const limitCustom = document.getElementById('limit-custom');
+const breakdownEl = document.getElementById('breakdown');
+const statusBanner = document.getElementById('status-banner');
+const btnAuto = document.getElementById('btn-auto');
+const btnGravity = document.getElementById('btn-gravity');
+const btnSound = document.getElementById('btn-sound');
+const btnReset = document.getElementById('btn-reset');
+const gameDescription = document.getElementById('game-description');
+const gameDescriptionLink = document.getElementById('game-description-link');
+const closeGameDescription = document.getElementById('close-game-description');
+
+const CENTER_X = canvas.width / 2;
+const CENTER_Y = canvas.height / 2;
+
+let balls = [];
+let particles = [];
+let shockwaves = [];
+let floatingTexts = [];
+let soundEnabled = true;
+let pulseAngle = 0;
+
+// Новые игровые состояния
+let score = 0;
+let highestEver = 0;
+let comboCount = 0;
+let lastMergeTime = 0;
+let spawnCounter = 0;
+
+let autoSpawnEnabled = false;
+let autoSpawnTimer = 0;
+const AUTO_SPAWN_INTERVAL = 22; // кадров между авто-подачами (~2.7 шара в секунду)
+
+let gravityEnabled = false;
+let shakeIntensity = 0;
+let rimFlashColor = null;
+let rimFlashAlpha = 0;
+let bannerTimeout = null;
+
+limitSelect.addEventListener('change', (e) => {
+  e.stopPropagation();
+  if (e.target.value === 'custom') {
+    limitCustom.style.display = 'inline-block';
+    limitCustom.value = MAX_BALL_VALUE;
+    limitCustom.focus();
+  } else {
+    limitCustom.style.display = 'none';
+    MAX_BALL_VALUE = parseInt(e.target.value, 10);
+    updateHUD();
+  }
+});
+
+limitCustom.addEventListener('input', (e) => {
+  e.stopPropagation();
+  const val = parseInt(e.target.value, 10);
+  if (!isNaN(val) && val >= 2) {
+    MAX_BALL_VALUE = val;
+    updateHUD();
+  }
+});
+
+limitSelect.addEventListener('mousedown', (e) => e.stopPropagation());
+limitCustom.addEventListener('mousedown', (e) => e.stopPropagation());
+limitCustom.addEventListener('keydown', (e) => e.stopPropagation());
+
+const NUMBER_PALETTE = {
+  1:    { fill: '#082912', stroke: '#39ff14', glow: '#39ff14', text: '#ccffc2' },
+  2:    { fill: '#1c0933', stroke: '#b829ff', glow: '#b829ff', text: '#f0ccff' },
+  4:    { fill: '#06262e', stroke: '#00f0ff', glow: '#00f0ff', text: '#ccfaff' },
+  8:    { fill: '#2e1c05', stroke: '#ffaa00', glow: '#ffaa00', text: '#ffebb8' },
+  16:   { fill: '#2e061c', stroke: '#ff1e8a', glow: '#ff1e8a', text: '#ffcce5' },
+  32:   { fill: '#1d2b05', stroke: '#ccff00', glow: '#ccff00', text: '#f4ffcc' },
+  64:   { fill: '#0b0e36', stroke: '#4d6bff', glow: '#4d6bff', text: '#d1daff' },
+  128:  { fill: '#300606', stroke: '#ff2a2a', glow: '#ff2a2a', text: '#ffcccc' },
+  256:  { fill: '#052b20', stroke: '#00ff9d', glow: '#00ff9d', text: '#ccffeb' },
+  512:  { fill: '#2b092b', stroke: '#ff4dff', glow: '#ff4dff', text: '#ffd6ff' },
+  1024: { fill: '#332605', stroke: '#ffe600', glow: '#ffe600', text: '#ffffff' },
+  2048: { fill: '#2b0d05', stroke: '#ff5e00', glow: '#ff5e00', text: '#ffffff' },
+  4096: { fill: '#18182b', stroke: '#e0e0ff', glow: '#b829ff', text: '#ffffff' }
+};
+
+function getBallStyle(value, type = 'normal') {
+  if (type === 'joker') {
+    const hue = (pulseAngle * 180) % 360;
+    return {
+      fill: '#1e1035',
+      stroke: `hsl(${hue}, 100%, 62%)`,
+      glow: `hsl(${(hue + 60) % 360}, 100%, 58%)`,
+      text: '#ffffff'
+    };
+  }
+  if (type === 'bomb') {
+    return {
+      fill: '#38050d',
+      stroke: '#ff1744',
+      glow: '#ff1744',
+      text: '#ffe6ea'
+    };
+  }
+  if (NUMBER_PALETTE[value]) return NUMBER_PALETTE[value];
+  const level = Math.max(0, Math.round(Math.log2(value)));
+  const hue = (level * 137.508) % 360;
+  return {
+    fill: `hsl(${hue}, 65%, 12%)`,
+    stroke: `hsl(${hue}, 100%, 58%)`,
+    glow: `hsl(${hue}, 100%, 55%)`,
+    text: '#ffffff'
+  };
+}
+
+function getRadius(value) {
+  const level = Math.max(0, Math.log2(value));
+  return BASE_RADIUS + level * 4.3;
+}
+
+// ============================================================================
+// ПРОЦЕДУРНЫЙ АУДИО-ДВИЖОК
+// ============================================================================
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playSpawnSound(type = 'normal') {
+  if (!soundEnabled) return;
+  initAudio();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  if (type === 'joker') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(980, now + 0.14);
+  } else if (type === 'bomb') {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(75, now + 0.22);
+  } else {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(170, now);
+    osc.frequency.exponentialRampToValueAtTime(640, now + 0.08);
+    osc.frequency.exponentialRampToValueAtTime(230, now + 0.18);
+  }
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(520, now);
+  filter.Q.value = 4;
+  gain.gain.setValueAtTime(0.18, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.23);
+}
+
+let lastBellTime = 0;
+function playBellSound(speed, value) {
+  if (!soundEnabled) return;
+  initAudio();
+  const now = audioCtx.currentTime;
+  if (now - lastBellTime < 0.035) return;
+  lastBellTime = now;
+  const intensity = Math.min(1, speed / 10);
+  if (intensity < 0.08) return;
+  const level = Math.max(0, Math.log2(value));
+  const baseFreq = Math.max(210, 880 - level * 52);
+  const partials = [1, 2.0, 2.42, 3.01];
+  partials.forEach((ratio, idx) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+    osc.frequency.setValueAtTime(baseFreq * ratio, now);
+    const vol = (0.09 / (idx + 1)) * intensity;
+    const decay = 0.45 / (idx * 0.5 + 1);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + decay);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + decay + 0.02);
+  });
+}
+
+function playBubbleSound(newValue) {
+  if (!soundEnabled) return;
+  initAudio();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const level = Math.max(0, Math.log2(newValue));
+  const startFreq = Math.max(160, 420 - level * 18);
+  const endFreq = startFreq * 2.3;
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(startFreq, now);
+  osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.11);
+  gain.gain.setValueAtTime(0.01, now);
+  gain.gain.linearRampToValueAtTime(0.28, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.14);
+}
+
+function playExplosionSound() {
+  if (!soundEnabled) return;
+  initAudio();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(150, now);
+  osc.frequency.exponentialRampToValueAtTime(28, now + 0.45);
+  gain.gain.setValueAtTime(0.35, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.5);
+}
+
+// ============================================================================
+// ЭФФЕКТЫ И СПАВН ШАРОВ
+// ============================================================================
+function showBanner(text) {
+  statusBanner.textContent = text;
+  statusBanner.style.display = 'block';
+  if (bannerTimeout) clearTimeout(bannerTimeout);
+  bannerTimeout = setTimeout(() => {
+    statusBanner.style.display = 'none';
+  }, 2200);
+}
+
+function addFloatingText(x, y, text, color) {
+  floatingTexts.push({ x, y, text, color, life: 1.0, vy: -1.4 });
+}
+
+function addShockwave(x, y, maxR, color) {
+  shockwaves.push({ x, y, r: 10, maxR, color, life: 1.0 });
+}
+
+function spawnBall() {
+  if (balls.length >= MAX_BALLS_ON_SCREEN) return;
+  spawnCounter++;
+
+  // Каждые ~16 выстрелов шанс на спец-шар: Джокер (★) или Плазменная бомба (☢)
+  let ballType = 'normal';
+  if (spawnCounter % 18 === 0) {
+    ballType = 'joker';
+  } else if (spawnCounter % 27 === 0) {
+    ballType = 'bomb';
+  }
+
+  const spawnAngle = Math.PI / 2 + (Math.random() - 0.5) * 0.65;
+  const r = getRadius(1);
+  const distFromCenter = ARENA_RADIUS - r - 8;
+  const x = CENTER_X + Math.cos(spawnAngle) * distFromCenter;
+  const y = CENTER_Y + Math.sin(spawnAngle) * distFromCenter;
+  const inwardAngle = Math.atan2(CENTER_Y - y, CENTER_X - x) + (Math.random() - 0.5) * 0.95;
+  const speed = SPEED_MULTIPLIER * (0.88 + Math.random() * 0.38);
+
+  balls.push({
+    x, y,
+    vx: Math.cos(inwardAngle) * speed,
+    vy: Math.sin(inwardAngle) * speed,
+    value: 1,
+    type: ballType,
+    radius: r,
+    scaleAnim: 0.2,
+    mergedThisFrame: false,
+    trail: []
+  });
+
+  createBurst(x, y, ballType === 'bomb' ? '#ff1744' : '#39ff14', 6);
+  createBurst(x, y, '#b829ff', 6);
+  playSpawnSound(ballType);
+  updateHUD();
+}
+
+function createBurst(x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = 1.2 + Math.random() * 4.5;
+    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+  }
+}
+
+function triggerLimitExplosion(x, y, limitVal) {
+  playExplosionSound();
+  shakeIntensity = 18;
+  rimFlashColor = '#ffe600';
+  rimFlashAlpha = 0.9;
+
+  const bonus = limitVal * 10;
+  score += bonus;
+  addShockwave(x, y, ARENA_RADIUS * 0.85, '#ffe600');
+  addShockwave(x, y, ARENA_RADIUS * 0.55, '#b829ff');
+  createBurst(x, y, '#ffe600', 35);
+  createBurst(x, y, '#39ff14', 25);
+  addFloatingText(x, y, `КИСЛОТНЫЙ ВЗРЫВ! +${bonus}`, '#ffe600');
+  showBanner(`КИСЛОТНЫЙ ВЗРЫВ ЛИМИТА [${limitVal}]! +${bonus} ОЧКОВ`);
+
+  // Ударная волна распихивает соседние шары
+  for (let other of balls) {
+    const dx = other.x - x;
+    const dy = other.y - y;
+    const d = Math.hypot(dx, dy);
+    if (d > 1 && d < 280) {
+      const push = ((280 - d) / 280) * 10;
+      other.vx += (dx / d) * push;
+      other.vy += (dy / d) * push;
+    }
+  }
+}
+
+function triggerBombDetonation(bombX, bombY) {
+  playExplosionSound();
+  shakeIntensity = 12;
+  rimFlashColor = '#39ff14';
+  rimFlashAlpha = 0.7;
+
+  addShockwave(bombX, bombY, 170, '#39ff14');
+  createBurst(bombX, bombY, '#39ff14', 28);
+  createBurst(bombX, bombY, '#b829ff', 16);
+
+  // Бомба не уничтожает шары: она дублирует до трёх обычных шаров.
+  const candidates = balls
+    .filter(b => b.type === 'normal')
+    .sort((a, b) => a.value - b.value)
+    .slice(0, 3);
+
+  let duplicatedCount = 0;
+  for (const target of candidates) {
+    if (balls.length >= MAX_BALLS_ON_SCREEN) break;
+
+    const angle = Math.random() * Math.PI * 2;
+    const offset = target.radius * 1.25;
+    const cloneX = target.x + Math.cos(angle) * offset;
+    const cloneY = target.y + Math.sin(angle) * offset;
+    const speed = Math.max(SPEED_MULTIPLIER * 0.55, Math.hypot(target.vx, target.vy));
+
+    balls.push({
+      x: cloneX,
+      y: cloneY,
+      vx: Math.cos(angle) * speed * 0.75 - target.vx * 0.25,
+      vy: Math.sin(angle) * speed * 0.75 - target.vy * 0.25,
+      value: target.value,
+      type: 'normal',
+      radius: target.radius,
+      scaleAnim: 0.2,
+      mergedThisFrame: false,
+      trail: []
+    });
+
+    createBurst(target.x, target.y, getBallStyle(target.value).stroke, 12);
+    createBurst(cloneX, cloneY, getBallStyle(target.value).stroke, 8);
+    duplicatedCount++;
+  }
+
+  addFloatingText(bombX, bombY, `ДУБЛИРОВАНИЕ: +${duplicatedCount} ШАРА`, '#39ff14');
+}
+
+// ============================================================================
+// ФИЗИКА И СЛИЯНИЯ
+// ============================================================================
+function updatePhysics() {
+  // Авто-подача
+  if (autoSpawnEnabled) {
+    autoSpawnTimer++;
+    if (autoSpawnTimer >= AUTO_SPAWN_INTERVAL) {
+      autoSpawnTimer = 0;
+      spawnBall();
+    }
+  }
+
+  // Сброс комбо при паузе между слияниями > 1.5 сек
+  if (comboCount > 0 && performance.now() - lastMergeTime > 1500) {
+    comboCount = 0;
+    updateHUD();
+  }
+
+  // Затухание тряски и вспышки обода
+  if (shakeIntensity > 0) shakeIntensity = Math.max(0, shakeIntensity - 0.85);
+  if (rimFlashAlpha > 0) rimFlashAlpha = Math.max(0, rimFlashAlpha - 0.035);
+
+  const minSpeed = SPEED_MULTIPLIER * 0.45;
+  const maxSpeed = SPEED_MULTIPLIER * 1.85;
+
+  for (let b of balls) {
+    b.mergedThisFrame = false;
+    if (b.scaleAnim < 1) b.scaleAnim = Math.min(1, b.scaleAnim + 0.12);
+
+    // Сохраняем координаты для неонового шлейфа
+    b.trail.push({ x: b.x, y: b.y });
+    if (b.trail.length > 9) b.trail.shift();
+
+    // Гравитация к центральной мандале (если включена)
+    if (gravityEnabled) {
+      const gx = CENTER_X - b.x;
+      const gy = CENTER_Y - b.y;
+      const gDist = Math.hypot(gx, gy);
+      if (gDist > 12) {
+        // Легкое притяжение + тангенциальное закручивание по спирали
+        const pull = 0.09;
+        const swirl = 0.045;
+        b.vx += (gx / gDist) * pull - (gy / gDist) * swirl;
+        b.vy += (gy / gDist) * pull + (gx / gDist) * swirl;
+      }
+    }
+
+    b.x += b.vx;
+    b.y += b.vy;
+
+    const currentSpeed = Math.hypot(b.vx, b.vy);
+    if (currentSpeed < minSpeed && currentSpeed > 0.001) {
+      b.vx = (b.vx / currentSpeed) * minSpeed;
+      b.vy = (b.vy / currentSpeed) * minSpeed;
+    } else if (currentSpeed > maxSpeed) {
+      b.vx = (b.vx / currentSpeed) * maxSpeed;
+      b.vy = (b.vy / currentSpeed) * maxSpeed;
+    }
+
+    const dx = b.x - CENTER_X;
+    const dy = b.y - CENTER_Y;
+    const dist = Math.hypot(dx, dy);
+    if (dist + b.radius >= ARENA_RADIUS) {
+      const nx = dx / dist, ny = dy / dist;
+      b.x = CENTER_X + nx * (ARENA_RADIUS - b.radius);
+      b.y = CENTER_Y + ny * (ARENA_RADIUS - b.radius);
+      const dot = b.vx * nx + b.vy * ny;
+      if (dot > 0) {
+        b.vx -= 2 * dot * nx;
+        b.vy -= 2 * dot * ny;
+        const jitter = (Math.random() - 0.5) * 0.25;
+        const cosJ = Math.cos(jitter), sinJ = Math.sin(jitter);
+        const nvx = b.vx * cosJ - b.vy * sinJ;
+        const nvy = b.vx * sinJ + b.vy * cosJ;
+        b.vx = nvx; b.vy = nvy;
+        playBellSound(currentSpeed, b.value);
+        createBurst(b.x + nx * b.radius, b.y + ny * b.radius, getBallStyle(b.value, b.type).stroke, 4);
+      }
+    }
+  }
+
+  let needsHudUpdate = false;
+  for (let i = 0; i < balls.length; i++) {
+    for (let j = i + 1; j < balls.length; j++) {
+      const a = balls[i], b = balls[j];
+      if (!a || !b || a.mergedThisFrame || b.mergedThisFrame) continue;
+
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = a.radius + b.radius;
+
+      if (dist < minDist && dist > 0.001) {
+        // 1. Проверка на Плазменную Бомбу (☢)
+        if (a.type === 'bomb' || b.type === 'bomb') {
+          const bombBall = a.type === 'bomb' ? a : b;
+          const bx = bombBall.x, by = bombBall.y;
+          const bombIdx = balls.indexOf(bombBall);
+          if (bombIdx !== -1) balls.splice(bombIdx, 1);
+          triggerBombDetonation(bx, by);
+          needsHudUpdate = true;
+          i = Math.max(-1, i - 1);
+          break;
+        }
+
+        // 2. Проверка на Джокера (★) или одинаковый номинал
+        const isJokerMerge = (a.type === 'joker' && b.type === 'normal') || (b.type === 'joker' && a.type === 'normal');
+        const isSameValueMerge = (a.type === 'normal' && b.type === 'normal' && a.value === b.value);
+
+        if (isJokerMerge || isSameValueMerge) {
+          const baseVal = isJokerMerge ? (a.type === 'normal' ? a.value : b.value) : a.value;
+          const newVal = baseVal * 2;
+          const mergeX = (a.x + b.x) / 2;
+          const mergeY = (a.y + b.y) / 2;
+
+          // Комбо-множитель и очки
+          const now = performance.now();
+          if (now - lastMergeTime <= 1500) {
+            comboCount++;
+          } else {
+            comboCount = 1;
+          }
+          lastMergeTime = now;
+          const gained = newVal * comboCount;
+          score += gained;
+          if (newVal > highestEver) highestEver = newVal;
+
+          // Удаляем второй шар
+          balls.splice(j, 1);
+          j--;
+
+          // Если достигнут или превышен лимит — КИСЛОТНЫЙ ВЗРЫВ!
+          if (newVal >= MAX_BALL_VALUE) {
+            balls.splice(i, 1);
+            i--;
+            triggerLimitExplosion(mergeX, mergeY, newVal);
+            needsHudUpdate = true;
+            break;
+          } else {
+            a.type = 'normal';
+            a.value = newVal;
+            a.radius = getRadius(newVal);
+            a.x = mergeX;
+            a.y = mergeY;
+            a.vx = (a.vx + b.vx) * 0.65;
+            a.vy = (a.vy + b.vy) * 0.65;
+            a.scaleAnim = 1.38;
+            a.mergedThisFrame = true;
+
+            const style = getBallStyle(newVal);
+            createBurst(mergeX, mergeY, style.stroke, 16);
+            playBubbleSound(newVal);
+
+            // Тряска и вспышка обода при крупных слияниях (от 64 и выше)
+            if (newVal >= 64) {
+              shakeIntensity = Math.min(14, Math.log2(newVal) * 1.1);
+              rimFlashColor = style.stroke;
+              rimFlashAlpha = 0.65;
+              addShockwave(mergeX, mergeY, a.radius * 3.2, style.stroke);
+            }
+
+            if (comboCount > 1) {
+              addFloatingText(mergeX, mergeY - 10, `+${gained} (x${comboCount})`, style.stroke);
+            }
+            needsHudUpdate = true;
+          }
+        } else {
+          // Упругий отскок
+          const nx = dx / dist, ny = dy / dist;
+          const overlap = minDist - dist;
+          a.x -= nx * overlap * 0.5; a.y -= ny * overlap * 0.5;
+          b.x += nx * overlap * 0.5; b.y += ny * overlap * 0.5;
+          const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+          const velAlongNormal = rvx * nx + rvy * ny;
+          if (velAlongNormal < 0) {
+            const massA = a.radius * a.radius, massB = b.radius * b.radius;
+            const impulse = -(1.95 * velAlongNormal) / (1 / massA + 1 / massB);
+            a.vx -= (impulse / massA) * nx; a.vy -= (impulse / massA) * ny;
+            b.vx += (impulse / massB) * nx; b.vy += (impulse / massB) * ny;
+          }
+        }
+      }
+    }
+  }
+
+  for (let b of balls) {
+    if (b.scaleAnim > 1) b.scaleAnim = Math.max(1, b.scaleAnim - 0.04);
+  }
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.life -= 0.045;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+  for (let i = shockwaves.length - 1; i >= 0; i--) {
+    const sw = shockwaves[i];
+    sw.r += (sw.maxR - sw.r) * 0.14;
+    sw.life -= 0.04;
+    if (sw.life <= 0) shockwaves.splice(i, 1);
+  }
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const ft = floatingTexts[i];
+    ft.y += ft.vy;
+    ft.life -= 0.025;
+    if (ft.life <= 0) floatingTexts.splice(i, 1);
+  }
+
+  if (needsHudUpdate) updateHUD();
+}
+
+// ============================================================================
+// ПСИХОДЕЛИЧЕСКИЙ ФОН, СИМВОЛИКА И ОТРИСОВКА
+// ============================================================================
+function drawAlienSymbol(x, y, size, type, angle, color, alpha) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  if (type === 0) {
+    ctx.moveTo(0, -size);
+    ctx.lineTo(size * 0.86, size * 0.5);
+    ctx.lineTo(-size * 0.86, size * 0.5);
+    ctx.closePath();
+    ctx.moveTo(0, -size * 0.4); ctx.lineTo(0, size * 0.8);
+    ctx.moveTo(-size * 0.45, 0); ctx.lineTo(size * 0.45, 0);
+  } else if (type === 1) {
+    ctx.arc(0, 0, size * 0.65, 0.2 * Math.PI, 1.8 * Math.PI);
+    ctx.moveTo(-size, 0); ctx.lineTo(size, 0);
+    ctx.moveTo(0, -size); ctx.lineTo(0, size);
+  } else if (type === 2) {
+    ctx.moveTo(-size, 0);
+    ctx.quadraticCurveTo(0, -size * 0.85, size, 0);
+    ctx.quadraticCurveTo(0, size * 0.85, -size, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.28, 0, Math.PI * 2);
+  } else {
+    for (let k = 0; k < 6; k++) {
+      const a = (k * Math.PI) / 3;
+      const px = Math.cos(a) * size * 0.8, py = Math.sin(a) * size * 0.8;
+      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.moveTo(0, -size); ctx.lineTo(0, size);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPsychedelicBackground() {
+  ctx.save();
+  ctx.translate(CENTER_X, CENTER_Y);
+  const rayCount = 24;
+  for (let i = 0; i < rayCount; i++) {
+    const baseA = (i / rayCount) * Math.PI * 2 + pulseAngle * 0.35;
+    const nextA = baseA + (Math.PI / rayCount) * 0.85;
+    const hue = (i * 25 + pulseAngle * 80) % 360;
+    const grad = ctx.createRadialGradient(0, 0, ARENA_RADIUS * 0.8, 0, 0, 780);
+    grad.addColorStop(0, `hsla(${hue}, 100%, 50%, 0.0)`);
+    grad.addColorStop(0.45, `hsla(${hue}, 100%, 45%, 0.08)`);
+    grad.addColorStop(1, `hsla(${(hue + 90) % 360}, 100%, 35%, 0.02)`);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, 780, baseA, nextA);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+  for (let ring = 1; ring <= 4; ring++) {
+    const r = ARENA_RADIUS + ring * 48 + Math.sin(pulseAngle * 2 + ring) * 6;
+    const hue = (pulseAngle * 60 + ring * 75) % 360;
+    ctx.beginPath();
+    const petals = 12 + ring * 4;
+    for (let step = 0; step <= 120; step++) {
+      const t = (step / 120) * Math.PI * 2;
+      const wave = Math.sin(t * petals + pulseAngle * (ring % 2 === 0 ? 3 : -3)) * (8 + ring * 2);
+      const px = Math.cos(t) * (r + wave), py = Math.sin(t) * (r + wave);
+      if (step === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = `hsla(${hue}, 100%, 55%, 0.22)`;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+  const glyphCount = 16, orbitR = ARENA_RADIUS + 34;
+  for (let i = 0; i < glyphCount; i++) {
+    const a = (i / glyphCount) * Math.PI * 2 - pulseAngle * 0.4;
+    drawAlienSymbol(Math.cos(a) * orbitR, Math.sin(a) * orbitR, 13, i % 4, a + Math.PI / 2, i % 2 === 0 ? '#39ff14' : '#b829ff', 0.55);
+  }
+  const corners = [
+    { x: -530, y: -370, type: 0 },
+    { x: 530,  y: -370, type: 2 },
+    { x: -530, y: 370,  type: 1 },
+    { x: 530,  y: 370,  type: 3 }
+  ];
+  corners.forEach((c, idx) => {
+    const cHue = (pulseAngle * 70 + idx * 90) % 360;
+    const col = `hsl(${cHue}, 100%, 60%)`;
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(pulseAngle * (idx % 2 === 0 ? 0.6 : -0.6));
+    ctx.strokeStyle = col;
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 58, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    for (let s = 0; s < 3; s++) {
+      const sa = (s * Math.PI * 2) / 3;
+      const sx = Math.cos(sa) * 58, sy = Math.sin(sa) * 58;
+      if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+    drawAlienSymbol(c.x, c.y, 28, c.type, -pulseAngle * 0.5, col, 0.45);
+  });
+  ctx.restore();
+}
+
+function drawArena() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  pulseAngle += 0.015;
+
+  // Применяем микро-тряску экрана при крупных слияниях и взрывах
+  ctx.save();
+  if (shakeIntensity > 0) {
+    const sx = (Math.random() - 0.5) * shakeIntensity;
+    const sy = (Math.random() - 0.5) * shakeIntensity;
+    ctx.translate(sx, sy);
+  }
+
+  drawPsychedelicBackground();
+
+  ctx.save();
+  const shiftHue = (pulseAngle * 45) % 360;
+  const arenaGrad = ctx.createRadialGradient(
+    CENTER_X + Math.cos(pulseAngle * 1.5) * 35,
+    CENTER_Y + Math.sin(pulseAngle * 1.5) * 35,
+    ARENA_RADIUS * 0.08, CENTER_X, CENTER_Y, ARENA_RADIUS
+  );
+  arenaGrad.addColorStop(0, `hsla(${(shiftHue + 260) % 360}, 70%, 10%, 0.92)`);
+  arenaGrad.addColorStop(0.55, 'rgba(7, 18, 12, 0.93)');
+  arenaGrad.addColorStop(1, 'rgba(22, 8, 38, 0.96)');
+  ctx.beginPath();
+  ctx.arc(CENTER_X, CENTER_Y, ARENA_RADIUS, 0, Math.PI * 2);
+  ctx.fillStyle = arenaGrad;
+  ctx.fill();
+
+  // Внешний контур арены + импульсная вспышка при слиянии
+  ctx.lineWidth = 4 + rimFlashAlpha * 3;
+  ctx.strokeStyle = rimFlashAlpha > 0.1 && rimFlashColor ? rimFlashColor : '#39ff14';
+  ctx.shadowColor = rimFlashAlpha > 0.1 && rimFlashColor ? rimFlashColor : '#9d00ff';
+  ctx.shadowBlur = 24 + rimFlashAlpha * 25;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(CENTER_X, CENTER_Y, ARENA_RADIUS - 6, 0, Math.PI * 2);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(184, 41, 255, 0.6)';
+  ctx.shadowColor = '#39ff14';
+  ctx.shadowBlur = 10;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  [
+    { factor: 0.34, color: 'rgba(184, 41, 255, 0.22)' },
+    { factor: 0.67, color: 'rgba(57, 255, 20, 0.16)' },
+    { factor: 0.93, color: 'rgba(184, 41, 255, 0.18)' }
+  ].forEach(ring => {
+    ctx.beginPath();
+    ctx.arc(CENTER_X, CENTER_Y, ARENA_RADIUS * ring.factor, 0, Math.PI * 2);
+    ctx.strokeStyle = ring.color;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+
+  // Визуализация гравитационной воронки в центре, если активна
+  if (gravityEnabled) {
+    for (let g = 1; g <= 3; g++) {
+      const gr = ((pulseAngle * 60 + g * 45) % 135);
+      ctx.beginPath();
+      ctx.arc(CENTER_X, CENTER_Y, 145 - gr, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(184, 41, 255, ${(gr / 135) * 0.45})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
+
+  const triR = 48 + Math.sin(pulseAngle * 2.5) * 4;
+  const centerHue = (pulseAngle * 90) % 360;
+  ctx.strokeStyle = `hsla(${centerHue}, 100%, 60%, 0.45)`;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const ang = -pulseAngle * 0.7 + (i * Math.PI) / 3;
+    const px = CENTER_X + Math.cos(ang) * (triR * 1.35);
+    const py = CENTER_Y + Math.sin(ang) * (triR * 1.35);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.stroke();
+  for (let i = 0; i < 3; i++) {
+    const ang = pulseAngle + (i * Math.PI * 2) / 3;
+    ctx.beginPath();
+    ctx.arc(CENTER_X + Math.cos(ang) * triR, CENTER_Y + Math.sin(ang) * triR, 5.5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  const gateX = CENTER_X, gateY = CENTER_Y + ARENA_RADIUS;
+  ctx.beginPath();
+  ctx.arc(gateX, gateY, 34, Math.PI, Math.PI * 2);
+  ctx.fillStyle = 'rgba(184, 41, 255, 0.18)';
+  ctx.fill();
+  ctx.strokeStyle = '#b829ff';
+  ctx.shadowColor = '#b829ff';
+  ctx.shadowBlur = 14;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(gateX, gateY, 22, Math.PI, Math.PI * 2);
+  ctx.strokeStyle = '#39ff14';
+  ctx.shadowColor = '#39ff14';
+  ctx.shadowBlur = 10;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+
+  // Ударные волны
+  for (let sw of shockwaves) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+    ctx.strokeStyle = sw.color;
+    ctx.globalAlpha = sw.life * 0.7;
+    ctx.lineWidth = 3 * sw.life;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Частицы
+  for (let p of particles) {
+    ctx.save();
+    ctx.globalAlpha = p.life;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Светящиеся неоновые шлейфы за шарами
+  for (let b of balls) {
+    if (b.trail.length < 2) continue;
+    const style = getBallStyle(b.value, b.type);
+    for (let t = 0; t < b.trail.length; t++) {
+      const pt = b.trail[t];
+      const ratio = (t + 1) / b.trail.length;
+      ctx.save();
+      ctx.globalAlpha = ratio * 0.24;
+      ctx.fillStyle = style.stroke;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, b.radius * ratio * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // Разноцветные шары и спец-шары
+  for (let b of balls) {
+    const style = getBallStyle(b.value, b.type);
+    const drawR = b.radius * b.scaleAnim;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, drawR, 0, Math.PI * 2);
+    ctx.fillStyle = style.fill;
+    ctx.fill();
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = style.stroke;
+    ctx.shadowColor = style.glow;
+    ctx.shadowBlur = 13;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(b.x - drawR * 0.3, b.y - drawR * 0.3, drawR * 0.2, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = style.text;
+    const label = b.type === 'joker' ? '★' : b.type === 'bomb' ? '☢' : String(b.value);
+    const digits = label.length;
+    const scaleFactor = digits >= 4 ? 0.56 : digits === 3 ? 0.64 : 0.76;
+    const fontSize = Math.max(12, Math.floor(drawR * scaleFactor));
+    ctx.font = `bold ${fontSize}px 'Courier New', monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, b.x, b.y + 1);
+    ctx.restore();
+  }
+
+  // Всплывающие бонусные надписи
+  for (let ft of floatingTexts) {
+    ctx.save();
+    ctx.globalAlpha = ft.life;
+    ctx.fillStyle = ft.color;
+    ctx.shadowColor = ft.color;
+    ctx.shadowBlur = 8;
+    ctx.font = "bold 15px 'Courier New', monospace";
+    ctx.textAlign = 'center';
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.restore();
+  }
+
+  ctx.restore(); // Завершение контекста тряски
+}
+
+function updateHUD() {
+  statCountEl.textContent = balls.length;
+  statScoreEl.textContent = score;
+  comboTagEl.textContent = comboCount > 1 ? `x${comboCount}` : '';
+
+  let maxVal = highestEver;
+  const counts = {};
+  for (let b of balls) {
+    if (b.type === 'normal') {
+      if (b.value > maxVal) maxVal = b.value;
+      counts[b.value] = (counts[b.value] || 0) + 1;
+    } else if (b.type === 'joker') {
+      counts['★'] = (counts['★'] || 0) + 1;
+    } else if (b.type === 'bomb') {
+      counts['☢'] = (counts['☢'] || 0) + 1;
+    }
+  }
+  statMaxEl.textContent = maxVal;
+
+  const sortedKeys = Object.keys(counts).sort((a, b) => {
+    if (isNaN(a)) return 1;
+    if (isNaN(b)) return -1;
+    return Number(a) - Number(b);
+  });
+
+  breakdownEl.innerHTML = sortedKeys
+    .map(k => {
+      const st = k === '★' ? getBallStyle(1, 'joker') : k === '☢' ? getBallStyle(1, 'bomb') : getBallStyle(Number(k));
+      return `<span class="chip" style="border-color:${st.stroke}; color:${st.stroke}; box-shadow: 0 0 6px ${st.glow}44;">[${k}]: ${counts[k]}</span>`;
+    })
+    .join('');
+}
+
+function loop() {
+  updatePhysics();
+  drawArena();
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('keydown', (e) => {
+  if (document.activeElement === limitCustom || document.activeElement === limitSelect) return;
+  if (e.code === 'Space') { e.preventDefault(); spawnBall(); }
+});
+container.addEventListener('mousedown', (e) => { if (e.button === 0) spawnBall(); });
+
+btnAuto.addEventListener('click', (e) => {
+  e.stopPropagation();
+  autoSpawnEnabled = !autoSpawnEnabled;
+  btnAuto.textContent = autoSpawnEnabled ? 'АВТО: ВКЛ' : 'АВТО: ВЫКЛ';
+  btnAuto.classList.toggle('active-toggle', autoSpawnEnabled);
+});
+
+btnGravity.addEventListener('click', (e) => {
+  e.stopPropagation();
+  gravityEnabled = !gravityEnabled;
+  btnGravity.textContent = gravityEnabled ? 'ГРАВИТ.: ВКЛ' : 'ГРАВИТ.: ВЫКЛ';
+  btnGravity.classList.toggle('active-toggle', gravityEnabled);
+});
+
+btnSound.addEventListener('click', (e) => {
+  e.stopPropagation();
+  soundEnabled = !soundEnabled;
+  btnSound.textContent = soundEnabled ? 'ЗВУК: ВКЛ' : 'ЗВУК: ВЫКЛ';
+  if (soundEnabled) initAudio();
+});
+
+gameDescriptionLink.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  gameDescription.style.display = 'block';
+});
+
+closeGameDescription.addEventListener('click', (e) => {
+  e.stopPropagation();
+  gameDescription.style.display = 'none';
+});
+
+gameDescription.addEventListener('mousedown', (e) => e.stopPropagation());
+
+btnReset.addEventListener('click', (e) => {
+  e.stopPropagation();
+  balls = []; particles = []; shockwaves = []; floatingTexts = [];
+  score = 0; highestEver = 0; comboCount = 0; spawnCounter = 0;
+  statusBanner.style.display = 'none';
+  updateHUD();
+});
+
+updateHUD();
+loop();
+</script>
+</body>
+</html>
